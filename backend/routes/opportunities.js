@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/opportunityController');
+const { protect, adminOnly } = require('../middleware/auth');
+const optAuth = (req, res, next) => { req.headers.authorization ? protect(req, res, next) : next(); };
+router.get('/', optAuth, ctrl.getAll);
+router.get('/:id', optAuth, ctrl.getOne);
+router.post('/', protect, adminOnly, ctrl.create);
+router.put('/:id', protect, adminOnly, ctrl.update);
+router.delete('/:id', protect, adminOnly, ctrl.remove);
+module.exports = router;

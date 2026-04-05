@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opportunity Hub — AI Opportunity Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#06080f;--surface:#0d1120;--surface2:#151b2e;--border:#1e2a44;--accent:#4f8aff;--accent2:#7c3aed;--accent3:#06d6a0;--warn:#f59e0b;--danger:#ef4444;--text:#e8edf7;--muted:#6b7a99}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;left:0;z-index:100;transition:transform 0.3s}
+.main{margin-left:240px;flex:1;min-height:100vh}
+.logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.logo h1{font-size:20px;color:var(--accent);letter-spacing:-0.5px;line-height:1.2}
+.live-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(6,214,160,0.12);border:1px solid rgba(6,214,160,0.25);color:var(--accent3);border-radius:20px;padding:2px 8px;font-size:10px;font-weight:600;margin-top:6px}
+.live-dot{width:5px;height:5px;background:var(--accent3);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.nav-section{padding:12px 20px 4px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;transition:all 0.2s;border-left:3px solid transparent}
+.nav-item:hover{color:var(--text);background:rgba(79,138,255,0.08)}
+.nav-item.active{color:var(--accent);background:rgba(79,138,255,0.08);border-left-color:var(--accent)}
+.nav-icon{font-size:17px;width:22px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+.profile-chip{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;font-family:'Syne',sans-serif;flex-shrink:0;cursor:pointer}
+.p-name{font-size:13px;font-weight:600}
+.p-role{font-size:11px;color:var(--muted)}
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:18px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90}
+.topbar-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.date-chip{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 11px;font-size:11px;color:var(--muted)}
+.icon-btn{position:relative;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:17px;transition:background 0.2s}
+.icon-btn:hover{background:rgba(79,138,255,0.1)}
+.n-badge{position:absolute;top:-4px;right:-4px;background:var(--danger);border-radius:50%;width:15px;height:15px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.view-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.view-btn{padding:6px 11px;cursor:pointer;font-size:13px;transition:all 0.2s}
+.view-btn.active{background:var(--accent);color:#fff}
+.content{padding:22px}
+.page{display:none}
+.page.active{display:block;animation:fadeIn 0.25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* Auth pages */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px;width:100%;max-width:420px}
+.auth-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);margin-bottom:6px}
+.auth-sub{color:var(--muted);font-size:13px;margin-bottom:28px}
+.auth-tabs{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:22px}
+.auth-tab{flex:1;padding:9px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all 0.2s}
+.auth-tab.active{background:var(--accent);color:#fff}
+.auth-fields{display:flex;flex-direction:column;gap:12px}
+.auth-err{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;border-radius:7px;padding:9px 13px;font-size:12px;display:none}
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden;transition:border-color 0.2s}
+.stat-card:hover{border-color:var(--accent)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc-b::before{background:var(--accent)}.sc-p::before{background:var(--accent2)}.sc-g::before{background:var(--accent3)}.sc-o::before{background:var(--warn)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.stat-value{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.stat-icon{position:absolute;right:14px;top:14px;font-size:26px;opacity:0.12}
+.hero{background:linear-gradient(135deg,rgba(79,138,255,0.08),rgba(124,58,237,0.08),rgba(6,214,160,0.04));border:1px solid rgba(79,138,255,0.15);border-radius:14px;padding:24px;margin-bottom:24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(79,138,255,0.12),transparent 70%);border-radius:50%;pointer-events:none}
+.hero h2{font-size:22px;line-height:1.3;margin-bottom:7px}
+.hero p{color:var(--muted);font-size:13px;max-width:500px}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(79,138,255,0.15);border:1px solid rgba(79,138,255,0.3);color:var(--accent);border-radius:20px;padding:4px 11px;font-size:11px;font-weight:600;margin-bottom:10px}
+.ai-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-ttl{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.see-all{font-size:12px;color:var(--accent);cursor:pointer}
+.opp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.opp-grid.lv{grid-template-columns:1fr}
+.opp-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px;cursor:pointer;transition:all 0.22s;position:relative;overflow:hidden}
+.opp-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 28px rgba(79,138,255,0.1)}
+.opp-card.urg{border-color:var(--warn)}
+.opp-card.urg::after{content:'Apply Soon';position:absolute;top:11px;right:11px;background:var(--warn);color:#000;font-size:9px;font-weight:700;padding:3px 7px;border-radius:20px}
+.opp-hdr{display:flex;align-items:flex-start;gap:11px;margin-bottom:13px}
+.opp-logo{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.opp-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;line-height:1.35}
+.opp-co{font-size:11px;color:var(--muted);margin-top:2px}
+.opp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:13px}
+.tag{font-size:10px;padding:3px 7px;border-radius:20px;font-weight:500}
+.ti{background:rgba(79,138,255,0.15);color:var(--accent)}
+.ts{background:rgba(124,58,237,0.15);color:#a78bfa}
+.th{background:rgba(6,214,160,0.15);color:var(--accent3)}
+.tr{background:rgba(245,158,11,0.15);color:var(--warn)}
+.tg{background:rgba(16,185,129,0.15);color:#34d399}
+.tm{background:rgba(255,255,255,0.06);color:var(--muted)}
+.match-bar{margin-bottom:11px}
+.match-lbl{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.match-pct{font-weight:700;color:var(--accent3)}
+.bar-track{background:var(--border);border-radius:10px;height:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent3))}
+.opp-footer{display:flex;align-items:center;justify-content:space-between}
+.dl{font-size:11px;color:var(--muted)}
+.dl.soon{color:var(--warn);font-weight:600}
+.btn-v{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:6px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.btn-v:hover{background:#6fa3ff}
+.btn-save{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:9px;padding:11px 26px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.2s;margin-top:8px}
+.btn-save:hover{opacity:0.9;transform:translateY(-1px)}
+.btn-out{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 16px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.btn-out:hover{border-color:var(--accent);color:var(--accent)}
+.m-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(6,214,160,0.1);border:1px solid rgba(6,214,160,0.2);color:var(--accent3);border-radius:20px;padding:3px 9px;font-size:11px;font-weight:600}
+.search-bar{display:flex;gap:9px;margin-bottom:16px}
+.s-inp{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 14px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s}
+.s-inp:focus{border-color:var(--accent)}
+.s-inp::placeholder{color:var(--muted)}
+.btn-s{background:var(--accent);border:none;border-radius:9px;padding:10px 18px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.filters{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.f-btn{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 13px;font-size:11px;cursor:pointer;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.f-btn:hover,.f-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.f-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:500}
+.f-inp,.f-sel{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 13px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;transition:border-color 0.2s;outline:none;width:100%}
+.f-inp:focus,.f-sel:focus{border-color:var(--accent)}
+.f-sel option{background:var(--surface)}
+.skills-box{display:flex;flex-wrap:wrap;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px;min-height:42px}
+.sk-tag{background:rgba(79,138,255,0.15);color:var(--accent);border-radius:20px;padding:3px 9px;font-size:11px;cursor:pointer}
+.sk-tag:hover{background:rgba(239,68,68,0.2);color:#f87171}
+.t-tabs{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:18px;width:fit-content}
+.t-tab{padding:8px 18px;cursor:pointer;font-size:12px;font-weight:500;color:var(--muted);transition:all 0.2s}
+.t-tab.active{background:var(--accent);color:#fff}
+.t-list{display:flex;flex-direction:column;gap:9px}
+.t-item{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:14px 18px;display:flex;align-items:center;gap:14px}
+.s-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.s-dot.applied{background:var(--accent)}.s-dot.pending{background:var(--warn)}.s-dot.accepted{background:var(--accent3)}.s-dot.rejected{background:var(--danger)}
+.t-info{flex:1;min-width:0}
+.t-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-co{font-size:11px;color:var(--muted)}
+.s-badge{padding:3px 11px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.s-badge.applied{background:rgba(79,138,255,0.15);color:var(--accent)}
+.s-badge.pending{background:rgba(245,158,11,0.15);color:var(--warn)}
+.s-badge.accepted{background:rgba(6,214,160,0.15);color:var(--accent3)}
+.s-badge.rejected{background:rgba(239,68,68,0.15);color:#f87171}
+.s-badge.under_review{background:rgba(124,58,237,0.15);color:#a78bfa}
+.a-list{display:flex;flex-direction:column;gap:9px;margin-bottom:20px}
+.a-item{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:14px 18px;display:flex;align-items:center;gap:13px}
+.a-item.urg{border-color:var(--warn);background:rgba(245,158,11,0.03)}
+.a-item.new{border-color:var(--accent3);background:rgba(6,214,160,0.03)}
+.a-ico{font-size:20px;flex-shrink:0}
+.a-txt{flex:1}
+.a-title{font-size:13px;font-weight:600}
+.a-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.a-time{font-size:10px;color:var(--muted);white-space:nowrap}
+.p-card{background:linear-gradient(135deg,rgba(79,138,255,0.1),rgba(124,58,237,0.1));border:1px solid rgba(79,138,255,0.2);border-radius:13px;padding:18px;margin-bottom:22px;display:flex;align-items:center;gap:18px}
+.big-av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;font-family:'Syne',sans-serif;flex-shrink:0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.card-box{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px}
+.card-box h3{font-size:14px;margin-bottom:14px;font-family:'Syne',sans-serif}
+.b-group{display:flex;flex-direction:column;gap:9px}
+.b-row{display:flex;align-items:center;gap:9px}
+.b-lbl{font-size:11px;color:var(--muted);width:90px;text-align:right;flex-shrink:0}
+.b-track{flex:1;background:var(--border);border-radius:4px;height:7px;overflow:hidden}
+.b-fill{height:100%;border-radius:4px}
+.b-val{font-size:11px;font-weight:600;width:46px}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-ov.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:26px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;animation:fadeIn 0.2s ease}
+.m-footer{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.i-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;gap:12px}
+.i-row:last-child{border:none}
+.i-key{color:var(--muted);flex-shrink:0}
+.i-val{text-align:right;font-weight:500}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.url-lnk{color:var(--accent);text-decoration:none;font-size:11px}
+.url-lnk:hover{text-decoration:underline}
+.v-box{background:rgba(6,214,160,0.05);border:1px solid rgba(6,214,160,0.18);border-radius:7px;padding:9px 13px;margin-top:11px;font-size:11px;color:var(--muted)}
+.notif-panel{position:fixed;top:58px;right:18px;width:300px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px;z-index:200;box-shadow:0 18px 50px rgba(0,0,0,0.5);display:none;animation:fadeIn 0.2s ease}
+.notif-panel.open{display:block}
+.n-hdr{display:flex;justify-content:space-between;margin-bottom:11px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px}
+.n-item{padding:9px 11px;border-radius:7px;background:var(--surface2);margin-bottom:7px;font-size:11px;line-height:1.5;border-left:2px solid var(--warn)}
+.n-item.info{border-left-color:var(--accent3)}
+.n-item:last-child{margin-bottom:0}
+.toast{position:fixed;bottom:22px;right:22px;border-radius:9px;padding:11px 18px;font-size:12px;font-weight:600;z-index:500;display:none;max-width:300px}
+.toast.show{display:block;animation:fadeIn 0.3s ease}
+.toast.success{background:var(--accent3);color:#000}
+.toast.error{background:var(--danger);color:#fff}
+.toast.info{background:var(--accent);color:#fff}
+.info-banner{background:rgba(6,214,160,0.06);border:1px solid rgba(6,214,160,0.15);border-radius:9px;padding:11px 15px;margin-bottom:14px;font-size:12px;color:var(--accent3)}
+.loading{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.resume-zone{border:2px dashed var(--border);border-radius:9px;padding:24px;text-align:center;cursor:pointer;transition:border-color 0.2s;margin-top:8px}
+.resume-zone:hover{border-color:var(--accent)}
+.resume-zone input{display:none}
+.chart-wrap{position:relative;height:220px}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hamburger{display:flex;align-items:center}
+  .overlay.show{display:block}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .opp-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .topbar{padding-left:56px}
+  .date-chip{display:none}
+}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}.content{padding:14px}}
+</style>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ─────────────────────────────────────── -->
+<div id="auth-screen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">Opportunity Hub</div>
+    <div class="auth-sub">AI-powered internship & scholarship portal</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Log In</div>
+      <div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</div>
+    </div>
+    <div class="auth-err" id="auth-err"></div>
+    <!-- Login form -->
+    <div id="login-form" class="auth-fields">
+      <div class="fg"><div class="f-lbl">Email</div><input class="f-inp" id="l-email" type="email" placeholder="you@college.edu"></div>
+      <div class="fg"><div class="f-lbl">Password</div><input class="f-inp" id="l-pass" type="password" placeholder="••••••"></div>
+      <button class="btn-save" style="margin:0" onclick="doLogin()">Log In</button>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:4px">
+        Demo: <b>student@hub.com</b> / <b>student123</b> &nbsp;|&nbsp; Admin: <b>admin@hub.com</b> / <b>admin123</b>
+      </div>
+    </div>
+    <!-- Signup form -->
+    <div id="signup-form" class="auth-fields" style="display:none">
+      <div class="fg"><div class="f-lbl">Full Name</div><input class="f-inp" id="s-name" placeholder="Arjun Reddy"></div>
+      <div class="fg"><div class="f-lbl">Email</div><input class="f-inp" id="s-email" type="email" placeholder="you@college.edu"></div>
+      <div class="fg"><div class="f-lbl">Password</div><input class="f-inp" id="s-pass" type="password" placeholder="min 6 chars"></div>
+      <div class="form-grid" style="gap:10px">
+        <div class="fg"><div class="f-lbl">Branch</div>
+          <select class="f-sel" id="s-branch">
+            <option value="CSE">CSE</option><option value="ECE">ECE</option><option value="ME">ME</option>
+            <option value="CE">CE</option><option value="EE">EE</option><option value="IT">IT</option><option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="fg"><div class="f-lbl">Year</div>
+          <select class="f-sel" id="s-year">
+            <option value="1">1st Year</option><option value="2">2nd Year</option>
+            <option value="3" selected>3rd Year</option><option value="4">4th Year</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><div class="f-lbl">Skills (comma separated)</div><input class="f-inp" id="s-skills" placeholder="Python, React, SQL"></div>
+      <button class="btn-save" style="margin:0" onclick="doSignup()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ────────────────────────────────────────── -->
+<div id="main-app" style="display:none">
+<div class="hamburger" onclick="toggleSidebar()">☰</div>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <h1>Opportunity Hub</h1>
+      <div class="live-tag"><div class="live-dot"></div>Live · AI-Powered</div>
+    </div>
+    <div class="nav-section">Student</div>
+    <div class="nav-item active" id="nav-dashboard"    onclick="goTo('dashboard',this)"><span class="nav-icon">⚡</span>Dashboard</div>
+    <div class="nav-item"       id="nav-opportunities" onclick="goTo('opportunities',this)"><span class="nav-icon">🔍</span>Opportunities</div>
+    <div class="nav-item"       id="nav-tracker"       onclick="goTo('tracker',this)"><span class="nav-icon">📋</span>Application Tracker</div>
+    <div class="nav-item"       id="nav-alerts"        onclick="goTo('alerts',this)"><span class="nav-icon">🔔</span>Smart Alerts</div>
+    <div class="nav-item"       id="nav-profile"       onclick="goTo('profile',this)"><span class="nav-icon">👤</span>My Profile</div>
+    <div class="nav-section" id="admin-section" style="display:none">Admin</div>
+    <div class="nav-item"       id="nav-admin"         onclick="goTo('admin',this)" style="display:none"><span class="nav-icon">🛠</span>Admin Panel</div>
+    <div class="nav-item"       id="nav-analytics"     onclick="goTo('analytics',this)"><span class="nav-icon">📊</span>Analytics</div>
+    <div class="sidebar-footer">
+      <div class="profile-chip">
+        <div class="avatar" id="sb-av" onclick="goTo('profile',document.getElementById('nav-profile'))">?</div>
+        <div>
+          <div class="p-name" id="sb-name">Loading...</div>
+          <div class="p-role" id="sb-role">—</div>
+        </div>
+      </div>
+      <button class="btn-out" style="width:100%;margin-top:12px;font-size:11px" onclick="doLogout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="pg-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="date-chip" id="top-date">📅 —</div>
+        <div class="view-toggle">
+          <div class="view-btn active" id="vg" onclick="setView('grid')">⊞</div>
+          <div class="view-btn" id="vl" onclick="setView('list')">☰</div>
+        </div>
+        <div class="icon-btn" onclick="toggleNotif()">🔔<span class="n-badge" id="notif-count">0</span></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="hero">
+          <div class="ai-badge"><div class="ai-dot"></div>AI Engine Active</div>
+          <h2>Good <span id="greeting-time">morning</span>, <span id="hero-name">there</span>! 👋<br>You have <span style="color:var(--accent)" id="hero-matches">—</span> live matches today</h2>
+          <p id="hero-sub">Loading your personalised opportunities...</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card sc-b"><div class="stat-icon">🎯</div><div class="stat-label">Live Matches</div><div class="stat-value" style="color:var(--accent)" id="ds-matches">—</div><div class="stat-sub">Verified today</div></div>
+          <div class="stat-card sc-p"><div class="stat-icon">📬</div><div class="stat-label">Applications</div><div class="stat-value" style="color:#a78bfa" id="ds-apps">—</div><div class="stat-sub" id="ds-apps-sub">—</div></div>
+          <div class="stat-card sc-g"><div class="stat-icon">✅</div><div class="stat-label">Accepted</div><div class="stat-value" style="color:var(--accent3)" id="ds-accepted">—</div><div class="stat-sub" id="ds-accepted-sub">—</div></div>
+          <div class="stat-card sc-o"><div class="stat-icon">⏰</div><div class="stat-label">Closing Soon</div><div class="stat-value" style="color:var(--warn)" id="ds-urgent">—</div><div class="stat-sub">Within 7 days</div></div>
+        </div>
+        <div class="sec-hdr">
+          <div class="sec-ttl">🤖 Top AI Recommendations — For You</div>
+          <div class="see-all" onclick="goTo('opportunities',document.getElementById('nav-opportunities'))">See all →</div>
+        </div>
+        <div class="opp-grid" id="dash-grid"><div class="loading"><span class="spinner"></span>Loading AI matches...</div></div>
+      </div>
+
+      <!-- OPPORTUNITIES -->
+      <div class="page" id="page-opportunities">
+        <div class="info-banner" id="opps-banner">✅ <strong>Live opportunities</strong> — AI-ranked for your skills. Click any card to view and apply.</div>
+        <div class="search-bar">
+          <input class="s-inp" id="s-inp" placeholder="Search by title, company, skill..." oninput="debounceSearch()">
+          <button class="btn-s" onclick="doSearch()">🔍</button>
+        </div>
+        <div class="filters">
+          <div class="f-btn active" onclick="setFilter('all',this)">All</div>
+          <div class="f-btn" onclick="setFilter('internship',this)">Internships</div>
+          <div class="f-btn" onclick="setFilter('scholarship',this)">Scholarships</div>
+          <div class="f-btn" onclick="setFilter('hackathon',this)">Hackathons</div>
+          <div class="f-btn" onclick="setFilter('research',this)">Research</div>
+          <div class="f-btn" onclick="setFilter('govt',this)">Government</div>
+          <div class="f-btn" onclick="setSortDeadline()">⏰ By Deadline</div>
+          <div class="f-btn" onclick="setSortMatch()">🎯 By Match</div>
+        </div>
+        <div class="opp-grid" id="opp-grid"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+      </div>
+
+      <!-- TRACKER -->
+      <div class="page" id="page-tracker">
+        <div class="p-card">
+          <div style="width:68px;height:68px;border-radius:50%;background:conic-gradient(var(--accent) 0% 0%,var(--border) 0%);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0" id="profile-ring">
+            <div style="position:absolute;inset:6px;background:var(--surface);border-radius:50%"></div>
+            <span style="position:relative;z-index:1;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--accent)" id="profile-pct">—</span>
+          </div>
+          <div>
+            <div class="ai-badge" style="margin-bottom:5px"><div class="ai-dot"></div>Profile Completeness</div>
+            <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700" id="profile-msg">Loading...</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px" id="profile-hint">—</div>
+          </div>
+        </div>
+        <div class="t-tabs">
+          <div class="t-tab active" onclick="setTrackerTab('all',this)">All</div>
+          <div class="t-tab" onclick="setTrackerTab('applied',this)">Applied</div>
+          <div class="t-tab" onclick="setTrackerTab('pending',this)">Pending</div>
+          <div class="t-tab" onclick="setTrackerTab('accepted',this)">Accepted</div>
+          <div class="t-tab" onclick="setTrackerTab('rejected',this)">Rejected</div>
+        </div>
+        <div class="t-list" id="t-list"><div class="loading"><span class="spinner"></span>Loading applications...</div></div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="page" id="page-alerts">
+        <div class="sec-hdr"><div class="sec-ttl">⚡ Urgent — Closing Within 7 Days</div></div>
+        <div class="a-list" id="al-urg"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+        <div class="sec-hdr" style="margin-top:16px"><div class="sec-ttl">🆕 New This Week</div></div>
+        <div class="a-list" id="al-new"></div>
+        <div class="sec-hdr" style="margin-top:16px"><div class="sec-ttl">📬 My Application Updates</div></div>
+        <div class="a-list" id="al-upd"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="page" id="page-profile">
+        <div style="max-width:640px">
+          <div class="p-card">
+            <div class="big-av" id="big-av">?</div>
+            <div>
+              <div id="pc-name" style="font-family:'Syne',sans-serif;font-size:19px;font-weight:700">—</div>
+              <div id="pc-contact" style="font-size:12px;color:var(--muted);margin-top:2px">—</div>
+              <div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap">
+                <div class="m-badge" id="pc-match">— Avg Match</div>
+                <span class="tag th" id="pc-branch">—</span>
+              </div>
+            </div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:22px;margin-bottom:18px">
+            <h3 style="margin-bottom:18px;font-size:15px">Academic Details</h3>
+            <div class="form-grid">
+              <div class="fg"><div class="f-lbl">Full Name</div><input id="inp-name" class="f-inp" placeholder="Your name"></div>
+              <div class="fg"><div class="f-lbl">Email</div><input id="inp-email" class="f-inp" placeholder="—" disabled style="opacity:0.5"></div>
+              <div class="fg"><div class="f-lbl">Branch</div>
+                <select id="inp-branch" class="f-sel">
+                  <option value="CSE">CSE</option><option value="ECE">ECE</option><option value="ME">ME</option>
+                  <option value="CE">CE</option><option value="EE">EE</option><option value="IT">IT</option><option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="fg"><div class="f-lbl">Year</div>
+                <select id="inp-year" class="f-sel">
+                  <option value="1">1st Year</option><option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option><option value="4">4th Year</option>
+                </select>
+              </div>
+              <div class="fg"><div class="f-lbl">CGPA</div><input class="f-inp" id="inp-cgpa" type="number" step="0.1" min="0" max="10" placeholder="8.5"></div>
+              <div class="fg"><div class="f-lbl">Phone</div><input class="f-inp" id="inp-phone" placeholder="+91 ..."></div>
+              <div class="fg"><div class="f-lbl">LinkedIn</div><input class="f-inp" id="inp-linkedin" placeholder="linkedin.com/in/..."></div>
+              <div class="fg"><div class="f-lbl">GitHub</div><input class="f-inp" id="inp-github" placeholder="github.com/..."></div>
+              <div class="fg full"><div class="f-lbl">Skills (click × to remove)</div>
+                <div class="skills-box" id="skills-box"></div>
+                <div style="display:flex;gap:8px;margin-top:7px">
+                  <input class="f-inp" id="sk-inp" placeholder="Add skill..." style="flex:1">
+                  <button class="btn-out" onclick="addSkill()">+ Add</button>
+                </div>
+              </div>
+              <div class="fg full"><div class="f-lbl">Interests (comma separated)</div>
+                <input class="f-inp" id="inp-interests" placeholder="AI/ML, Web Dev, Open Source">
+              </div>
+            </div>
+            <button class="btn-save" onclick="saveProfile()">Save &amp; Recalculate AI Matches</button>
+          </div>
+          <!-- Resume Uploader -->
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:22px;margin-bottom:18px">
+            <h3 style="margin-bottom:6px;font-size:15px">📄 Resume Analyzer</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Upload your PDF resume — AI will extract your skills automatically</p>
+            <div class="resume-zone" onclick="document.getElementById('resume-file').click()">
+              <input type="file" id="resume-file" accept=".pdf" onchange="uploadResume(this)">
+              <div style="font-size:28px;margin-bottom:8px">📎</div>
+              <div style="font-size:13px;font-weight:600">Click to upload PDF resume</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">Max 5MB · AI skill extraction</div>
+            </div>
+            <div id="resume-result" style="display:none;margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="page" id="page-admin">
+        <div class="two-col">
+          <div class="card-box">
+            <h3>Add New Opportunity</h3>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <input class="f-inp" id="adm-title" placeholder="Title *">
+              <input class="f-inp" id="adm-company" placeholder="Company *">
+              <select class="f-sel" id="adm-type">
+                <option value="internship">Internship</option><option value="scholarship">Scholarship</option>
+                <option value="hackathon">Hackathon</option><option value="research">Research</option>
+                <option value="job">Job</option><option value="fellowship">Fellowship</option>
+              </select>
+              <input class="f-inp" id="adm-stipend" placeholder="Stipend / Award">
+              <input class="f-inp" id="adm-deadline" type="date">
+              <input class="f-inp" id="adm-skills" placeholder="Required skills (comma separated)">
+              <input class="f-inp" id="adm-url" placeholder="Official Apply URL">
+              <input class="f-inp" id="adm-emoji" placeholder="Logo emoji e.g. 🎯">
+              <textarea class="f-inp" id="adm-desc" placeholder="Description *" style="height:80px;resize:vertical"></textarea>
+              <button class="btn-save" style="margin:0" onclick="adminAdd()">🚀 Publish Live</button>
+            </div>
+          </div>
+          <div class="card-box">
+            <h3>Platform Overview</h3>
+            <div class="b-group" id="admin-stats-group">
+              <div class="loading"><span class="spinner"></span>Loading stats...</div>
+            </div>
+            <button class="btn-out" style="width:100%;margin-top:13px" onclick="loadAdminStats()">↺ Refresh Stats</button>
+          </div>
+        </div>
+        <div class="card-box"><h3>All Live Listings</h3><div class="t-list" id="admin-list"><div class="loading"><span class="spinner"></span>Loading...</div></div></div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="page" id="page-analytics">
+        <div class="stats-grid" id="analytics-stats">
+          <div class="stat-card sc-b"><div class="stat-icon">👥</div><div class="stat-label">Total Students</div><div class="stat-value" style="color:var(--accent)" id="an-students">—</div></div>
+          <div class="stat-card sc-p"><div class="stat-icon">📄</div><div class="stat-label">Applications</div><div class="stat-value" style="color:#a78bfa" id="an-apps">—</div></div>
+          <div class="stat-card sc-g"><div class="stat-icon">🎯</div><div class="stat-label">Avg AI Match</div><div class="stat-value" style="color:var(--accent3)" id="an-match">—</div></div>
+          <div class="stat-card sc-o"><div class="stat-icon">🏆</div><div class="stat-label">Success Rate</div><div class="stat-value" style="color:var(--warn)" id="an-success">—</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card-box"><h3>Applications by Branch</h3><div class="chart-wrap"><canvas id="chart-branch"></canvas></div></div>
+          <div class="card-box"><h3>AI Match Distribution</h3><div class="chart-wrap"><canvas id="chart-match"></canvas></div></div>
+        </div>
+        <div class="card-box" style="margin-top:14px"><h3>Applications Over Time</h3><div class="chart-wrap" style="height:180px"><canvas id="chart-time"></canvas></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- NOTIF PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="n-hdr">Alerts<span style="font-size:11px;color:var(--accent);cursor:pointer;font-weight:400" onclick="document.getElementById('notif-panel').classList.remove('open')">Dismiss</span></div>
+  <div id="notif-list"><div style="font-size:12px;color:var(--muted)">Loading alerts...</div></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal-ov">
+  <div class="modal-box">
+    <div id="modal-body"></div>
+    <div class="m-footer">
+      <button class="btn-out" onclick="closeModal()">Close</button>
+      <button class="btn-save" style="margin:0;padding:10px 22px" id="m-apply-btn">Apply Now</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// OPPORTUNITY HUB — FULL-STACK CLIENT
+// Connects to Node.js/Express/MongoDB backend
+// ════════════════════════════════════════════════════════
+
+const API_BASE = '/api';  // Change to http://localhost:5000/api if running separately
+
+// ── State ──────────────────────────────────────────────
+let authToken   = localStorage.getItem('ohub_token');
+let currentUser = JSON.parse(localStorage.getItem('ohub_user') || 'null');
+let allOpps     = [];   // cached from last API call
+let appliedIds  = new Set();
+let curFilter   = 'all';
+let curSort     = 'match';
+let curView     = 'grid';
+let modalOppId  = null;
+let searchTimer = null;
+let charts      = {};
+
+const TAG_MAP = { internship:'ti', scholarship:'ts', hackathon:'th', research:'tr', govt:'tg', remote:'tm', job:'ti', fellowship:'ts' };
+
+// ── API helper ─────────────────────────────────────────
+async function api(endpoint, opts = {}) {
+  try {
+    const res = await fetch(API_BASE + endpoint, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authToken ? { Authorization: 'Bearer ' + authToken } : {}),
+        ...(opts.headers || {}),
+      },
+      ...opts,
+    });
+    return await res.json();
+  } catch (e) {
+    return { success: false, message: 'Network error — is the server running?' };
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════════
+
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('login-form').style.display  = tab === 'login'  ? 'flex' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? 'flex' : 'none';
+  document.getElementById('auth-err').style.display = 'none';
+}
+
+function showAuthErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+async function doLogin() {
+  const email    = document.getElementById('l-email').value.trim();
+  const password = document.getElementById('l-pass').value;
+  if (!email || !password) return showAuthErr('Enter email and password');
+  const data = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+  if (!data.success) return showAuthErr(data.message);
+  authToken   = data.token;
+  currentUser = data.user;
+  localStorage.setItem('ohub_token', authToken);
+  localStorage.setItem('ohub_user', JSON.stringify(currentUser));
+  launchApp();
+}
+
+async function doSignup() {
+  const name     = document.getElementById('s-name').value.trim();
+  const email    = document.getElementById('s-email').value.trim();
+  const password = document.getElementById('s-pass').value;
+  const branch   = document.getElementById('s-branch').value;
+  const year     = parseInt(document.getElementById('s-year').value);
+  const skillsRaw = document.getElementById('s-skills').value;
+  const skills   = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+  if (!name || !email || !password) return showAuthErr('Name, email and password required');
+  const data = await api('/auth/signup', { method: 'POST', body: JSON.stringify({ name, email, password, branch, year, skills }) });
+  if (!data.success) return showAuthErr(data.message);
+  authToken   = data.token;
+  currentUser = data.user;
+  localStorage.setItem('ohub_token', authToken);
+  localStorage.setItem('ohub_user', JSON.stringify(currentUser));
+  launchApp();
+}
+
+function doLogout() {
+  authToken   = null;
+  currentUser = null;
+  localStorage.removeItem('ohub_token');
+  localStorage.removeItem('ohub_user');
+  document.getElementById('main-app').style.display   = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ════════════════════════════════════════════════════════
+// APP INIT
+// ════════════════════════════════════════════════════════
+
+function launchApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('main-app').style.display    = 'block';
+
+  // Set date
+  const now = new Date();
+  document.getElementById('top-date').textContent = '📅 ' + now.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+
+  // Greeting
+  const hr = now.getHours();
+  document.getElementById('greeting-time').textContent = hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening';
+
+  // Profile in sidebar
+  updateSidebarProfile();
+
+  // Show admin nav if admin
+  if (currentUser?.role === 'admin') {
+    document.getElementById('nav-admin').style.display = 'flex';
+    document.getElementById('admin-section').style.display = 'block';
+  }
+
+  // Load dashboard
+  loadDashboard();
+}
+
+function updateSidebarProfile() {
+  if (!currentUser) return;
+  const initials = currentUser.name.split(' ').filter(Boolean).map(w => w[0].toUpperCase()).slice(0,2).join('');
+  document.getElementById('sb-av').textContent    = initials;
+  document.getElementById('sb-name').textContent  = currentUser.name;
+  document.getElementById('sb-role').textContent  = (currentUser.branch || '') + (currentUser.year ? ' · ' + currentUser.year + ' Year' : '');
+  document.getElementById('big-av').textContent   = initials;
+  document.getElementById('hero-name').textContent = currentUser.name.split(' ')[0] || 'there';
+}
+
+// ════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════
+
+function goTo(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + page);
+  if (pg) pg.classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { dashboard:'Dashboard', opportunities:'Browse Opportunities', tracker:'Application Tracker', alerts:'Smart Alerts', profile:'My Profile', admin:'Admin Panel', analytics:'Analytics' };
+  document.getElementById('pg-title').textContent = titles[page] || page;
+  closeSidebar();
+  if (page === 'opportunities') loadOpportunities();
+  if (page === 'tracker')       loadTracker('all');
+  if (page === 'alerts')        loadAlerts();
+  if (page === 'profile')       loadProfile();
+  if (page === 'admin')         { loadAdminList(); loadAdminStats(); }
+  if (page === 'analytics')     loadAnalytics();
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+
+async function loadDashboard() {
+  // Load top 3 matched opportunities
+  const data = await api('/opportunities?limit=12&sort=match');
+  if (data.success) {
+    allOpps = data.data;
+    const top3 = data.data.slice(0, 3);
+    renderGrid('dash-grid', top3);
+
+    const urgent = data.data.filter(o => o.isUrgent).length;
+    document.getElementById('ds-matches').textContent  = data.count;
+    document.getElementById('ds-urgent').textContent   = urgent;
+    document.getElementById('hero-matches').textContent = data.count + ' live matches';
+    document.getElementById('hero-sub').textContent     = 'Ranked by AI match score for your skills — ' + (urgent > 0 ? urgent + ' closing within 7 days!' : 'Keep applying!');
+  } else {
+    document.getElementById('dash-grid').innerHTML = '<div class="loading">⚠️ Could not connect to server. Is the backend running?</div>';
+  }
+
+  // Load application counts
+  const apps = await api('/applications');
+  if (apps.success) {
+    const accepted = apps.data.filter(a => a.status === 'accepted');
+    document.getElementById('ds-apps').textContent        = apps.count;
+    document.getElementById('ds-accepted').textContent    = accepted.length;
+    document.getElementById('ds-apps-sub').textContent    = apps.data.filter(a => a.status === 'under_review').length + ' under review';
+    document.getElementById('ds-accepted-sub').textContent = accepted.length > 0 ? accepted[0]?.opportunityId?.title?.slice(0,20) + '...' : 'Keep applying!';
+    appliedIds = new Set(apps.data.map(a => a.opportunityId?._id || a.opportunityId));
+  }
+
+  // Load alerts for notif badge
+  const alerts = await api('/alerts');
+  if (alerts.success) {
+    const urgentCount = (alerts.data.urgent || []).length;
+    document.getElementById('notif-count').textContent = urgentCount;
+    renderNotifPanel(alerts.data);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// OPPORTUNITIES
+// ════════════════════════════════════════════════════════
+
+async function loadOpportunities() {
+  document.getElementById('opp-grid').innerHTML = '<div class="loading"><span class="spinner"></span>Loading AI-ranked opportunities...</div>';
+  const q    = document.getElementById('s-inp')?.value || '';
+  const params = new URLSearchParams({ limit: 50 });
+  if (q)               params.set('q', q);
+  if (curFilter !== 'all' && curFilter !== 'govt') params.set('type', curFilter);
+  if (curSort === 'deadline') params.set('sort', 'deadline');
+
+  const data = await api('/opportunities?' + params.toString());
+  if (!data.success) {
+    document.getElementById('opp-grid').innerHTML = '<div class="loading">⚠️ ' + data.message + '</div>';
+    return;
+  }
+
+  let opps = data.data;
+
+  // Client-side govt filter (tagged, not a DB type)
+  if (curFilter === 'govt') opps = opps.filter(o => o.tags?.includes('govt'));
+
+  allOpps = opps;
+  renderGrid('opp-grid', opps);
+}
+
+function doSearch() { loadOpportunities(); }
+function debounceSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(loadOpportunities, 450); }
+
+function setFilter(f, el) {
+  curFilter = f;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  loadOpportunities();
+}
+function setSortDeadline() { curSort = 'deadline'; loadOpportunities(); }
+function setSortMatch()    { curSort = 'match';    loadOpportunities(); }
+
+// ════════════════════════════════════════════════════════
+// CARD RENDERER
+// ════════════════════════════════════════════════════════
+
+function makeCard(o) {
+  const d = document.createElement('div');
+  const isApplied = appliedIds.has(o._id);
+  const match = o.matchScore || 0;
+  const dl = o.deadline ? new Date(o.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : 'TBD';
+  const tg = (o.tags || []).slice(0,2).map(t => `<span class="tag ${TAG_MAP[t]||'tm'}">${t}</span>`).join('');
+  const sk = (o.skillsRequired || []).slice(0,2).map(s => `<span class="tag tm">${s}</span>`).join('');
+  const urgent = o.isUrgent;
+  d.className = 'opp-card' + (urgent ? ' urg' : '');
+  d.innerHTML = `
+    <div class="opp-hdr">
+      <div class="opp-logo" style="background:${o.logoBg||'#1e3a8a'}22;border:1px solid ${o.logoBg||'#1e3a8a'}44">${o.logoEmoji||'🎯'}</div>
+      <div style="flex:1;min-width:0">
+        <div class="opp-title">${o.title}</div>
+        <div class="opp-co">${o.company}</div>
+      </div>
+    </div>
+    <div class="opp-tags">${tg}${sk}</div>
+    <div class="match-bar">
+      <div class="match-lbl"><span style="color:var(--muted)">AI Match</span><span class="match-pct">${match}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${match}%"></div></div>
+    </div>
+    <div class="opp-footer">
+      <div class="dl${urgent?' soon':''}">Deadline: ${dl}</div>
+      ${isApplied
+        ? '<div style="background:rgba(6,214,160,0.1);color:var(--accent3);border:1px solid rgba(6,214,160,0.3);border-radius:7px;padding:5px 11px;font-size:11px;font-weight:600">✓ Applied</div>'
+        : `<button class="btn-v" onclick="event.stopPropagation();openModal('${o._id}')">View</button>`}
+    </div>`;
+  d.onclick = () => openModal(o._id);
+  return d;
+}
+
+function renderGrid(id, list) {
+  const g = document.getElementById(id);
+  if (!g) return;
+  g.innerHTML = '';
+  if (!list?.length) {
+    g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No opportunities match this filter.</div>';
+    return;
+  }
+  list.forEach(o => g.appendChild(makeCard(o)));
+  if (curView === 'list') g.classList.add('lv'); else g.classList.remove('lv');
+}
+
+function setView(v) {
+  curView = v;
+  document.getElementById('vg').classList.toggle('active', v === 'grid');
+  document.getElementById('vl').classList.toggle('active', v === 'list');
+  const g = document.getElementById('opp-grid');
+  if (g) v === 'list' ? g.classList.add('lv') : g.classList.remove('lv');
+}
+
+// ════════════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════════════
+
+async function openModal(id) {
+  modalOppId = id;
+  document.getElementById('modal-ov').classList.add('open');
+  document.getElementById('modal-body').innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  const data = await api('/opportunities/' + id);
+  if (!data.success) {
+    document.getElementById('modal-body').innerHTML = '<div style="color:var(--danger)">Failed to load opportunity</div>';
+    return;
+  }
+  const o = data.data;
+  const isApplied = appliedIds.has(o._id);
+  const dl = o.deadline ? new Date(o.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : 'TBD';
+  const tg = (o.tags||[]).map(t=>`<span class="tag ${TAG_MAP[t]||'tm'}">${t}</span>`).join('');
+  const sk = (o.skillsRequired||[]).map(s=>`<span class="tag tm">${s}</span>`).join('');
+  document.getElementById('modal-body').innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:13px;margin-bottom:14px">
+      <div class="opp-logo" style="background:${o.logoBg||'#1e3a8a'}22;border:1px solid ${o.logoBg||'#1e3a8a'}44;width:52px;height:52px;font-size:26px;flex-shrink:0">${o.logoEmoji||'🎯'}</div>
+      <div><div style="font-family:Syne,sans-serif;font-size:17px;font-weight:700;line-height:1.3">${o.title}</div>
+      <div style="color:var(--muted);font-size:12px;margin-top:2px">${o.company}</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:13px">${o.description}</p>
+    <div class="tag-list">${tg}${sk}</div>
+    <div class="i-row"><span class="i-key">Stipend / Award</span><span class="i-val" style="color:var(--accent3)">${o.stipend||'—'}</span></div>
+    <div class="i-row"><span class="i-key">Location</span><span class="i-val">${o.location||'—'}</span></div>
+    <div class="i-row"><span class="i-key">Deadline</span><span class="i-val dl${o.isUrgent?' soon':''}">${dl}${o.isUrgent?' — URGENT':''}</span></div>
+    <div class="i-row"><span class="i-key">AI Match Score</span><span class="m-badge">${o.matchScore||0}% Match</span></div>
+    ${o.eligText ? `<div class="i-row"><span class="i-key">Eligibility</span><span class="i-val" style="font-size:11px;color:var(--muted);text-align:right">${o.eligText}</span></div>` : ''}
+    ${o.applyLink ? `<div class="i-row"><span class="i-key">Apply Link</span><a href="${o.applyLink}" target="_blank" class="url-lnk">${o.source||o.applyLink}</a></div>` : ''}
+    <div class="v-box">Click <strong>Apply Now</strong> to track your application and open the official portal.</div>`;
+
+  const btn = document.getElementById('m-apply-btn');
+  if (isApplied) {
+    btn.textContent = '✓ Already Applied';
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+  } else {
+    btn.textContent = 'Apply Now';
+    btn.disabled = false;
+    btn.style.opacity = '';
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-ov').classList.remove('open');
+  modalOppId = null;
+}
+document.getElementById('modal-ov').onclick = e => { if (e.target === document.getElementById('modal-ov')) closeModal(); };
+
+document.getElementById('m-apply-btn').onclick = async function() {
+  if (this.disabled || !modalOppId) return;
+  const data = await api('/applications', { method: 'POST', body: JSON.stringify({ opportunityId: modalOppId }) });
+  if (!data.success) { showToast(data.message, 'error'); return; }
+  appliedIds.add(modalOppId);
+  // Open official link
+  const opp = allOpps.find(o => o._id === modalOppId);
+  if (opp?.applyLink && opp.applyLink !== '#') window.open(opp.applyLink, '_blank');
+  closeModal();
+  showToast('✅ Application tracked! View in your tracker.', 'success');
+  renderGrid('opp-grid', allOpps); // refresh applied state
+};
+
+// ════════════════════════════════════════════════════════
+// TRACKER
+// ════════════════════════════════════════════════════════
+
+async function loadTracker(status) {
+  // Profile completeness
+  const u = currentUser;
+  const fields = [u?.name, u?.branch, u?.year, u?.cgpa, u?.skills?.length > 0, u?.interests?.length > 0, u?.phone, u?.resumeUrl];
+  const filled = fields.filter(Boolean).length;
+  const pct = Math.round((filled / fields.length) * 100);
+  document.getElementById('profile-pct').textContent = pct + '%';
+  document.getElementById('profile-ring').style.background = `conic-gradient(var(--accent) 0% ${pct}%, var(--border) ${pct}%)`;
+  document.getElementById('profile-msg').textContent = pct >= 80 ? 'Your profile is strong! 💪' : pct >= 50 ? 'Profile is half complete' : 'Complete your profile for better matches';
+  document.getElementById('profile-hint').textContent = pct < 100 ? 'Add ' + (['CGPA','skills','phone','resume'].find(f => !u?.[f.toLowerCase()]) || 'more details') + ' to boost match accuracy' : 'Profile 100% complete!';
+
+  // Applications list
+  document.getElementById('t-list').innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  const qs = status && status !== 'all' ? '?status=' + status : '';
+  const data = await api('/applications' + qs);
+  const el = document.getElementById('t-list');
+  el.innerHTML = '';
+  if (!data.success || !data.data?.length) {
+    el.innerHTML = '<div style="text-align:center;padding:28px;color:var(--muted)">No applications here yet.</div>';
+    return;
+  }
+  data.data.forEach(a => {
+    const o = a.opportunityId;
+    const dl = a.appliedAt ? new Date(a.appliedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '—';
+    el.innerHTML += `<div class="t-item">
+      <div class="s-dot ${a.status}"></div>
+      <div class="t-info">
+        <div class="t-title">${o?.title || 'Unknown'}</div>
+        <div class="t-co">${o?.company || '—'} · Applied ${dl} · Match: ${a.matchScore}%</div>
+      </div>
+      <div class="s-badge ${a.status}">${a.status.replace('_',' ')}</div>
+    </div>`;
+  });
+}
+
+function setTrackerTab(tab, el) {
+  document.querySelectorAll('.t-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  loadTracker(tab);
+}
+
+// ════════════════════════════════════════════════════════
+// ALERTS
+// ════════════════════════════════════════════════════════
+
+async function loadAlerts() {
+  document.getElementById('al-urg').innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  const data = await api('/alerts');
+  if (!data.success) return;
+  const { urgent, newThisWeek, myUpdates } = data.data;
+
+  function fillAlerts(id, arr, cls) {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    if (!arr?.length) { el.innerHTML = '<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">None right now.</div>'; return; }
+    arr.forEach(o => {
+      const dl = o.deadline ? new Date(o.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '';
+      el.innerHTML += `<div class="a-item ${cls}" onclick="openModal('${o._id}');goTo('opportunities',document.getElementById('nav-opportunities'))" style="cursor:pointer">
+        <div class="a-ico">${o.logoEmoji||'📢'}</div>
+        <div class="a-txt">
+          <div class="a-title">${o.title}</div>
+          <div class="a-sub">${o.company} · ${o.stipend||''}</div>
+        </div>
+        <div class="a-time">${o.daysLeft != null ? o.daysLeft+'d left' : dl}</div>
+      </div>`;
+    });
+  }
+
+  fillAlerts('al-urg', urgent, 'urg');
+  fillAlerts('al-new', newThisWeek, 'new');
+
+  const updEl = document.getElementById('al-upd');
+  updEl.innerHTML = '';
+  if (!myUpdates?.length) { updEl.innerHTML = '<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">No updates yet. Apply to opportunities!</div>'; return; }
+  myUpdates.forEach(a => {
+    const o = a.opportunityId;
+    const dl = a.updatedAt ? new Date(a.updatedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '—';
+    const icons = { applied:'📋', pending:'⏳', accepted:'✅', rejected:'❌', under_review:'🔍' };
+    updEl.innerHTML += `<div class="a-item">
+      <div class="a-ico">${icons[a.status]||'📋'}</div>
+      <div class="a-txt">
+        <div class="a-title">${o?.title||'—'} — ${a.status.replace('_',' ').toUpperCase()}</div>
+        <div class="a-sub">${o?.company||'—'}</div>
+      </div>
+      <div class="a-time">${dl}</div>
+    </div>`;
+  });
+
+  renderNotifPanel(data.data);
+}
+
+function renderNotifPanel(alertData) {
+  const el = document.getElementById('notif-list');
+  el.innerHTML = '';
+  const items = [...(alertData.urgent||[]).map(o=>({msg:`⚡ ${o.title} — ${o.daysLeft}d left`, cls:''})),
+                 ...(alertData.newThisWeek||[]).slice(0,3).map(o=>({msg:`🆕 ${o.title}`, cls:'info'}))];
+  if (!items.length) { el.innerHTML = '<div style="font-size:12px;color:var(--muted)">No urgent alerts right now.</div>'; return; }
+  items.forEach(i => { el.innerHTML += `<div class="n-item ${i.cls}">${i.msg}</div>`; });
+  document.getElementById('notif-count').textContent = (alertData.urgent||[]).length;
+}
+
+// ════════════════════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════════════════════
+
+async function loadProfile() {
+  const data = await api('/users/profile');
+  if (!data.success) return;
+  const u = data.data;
+  currentUser = u;
+  localStorage.setItem('ohub_user', JSON.stringify(u));
+
+  document.getElementById('inp-name').value       = u.name || '';
+  document.getElementById('inp-email').value      = u.email || '';
+  document.getElementById('inp-branch').value     = u.branch || 'CSE';
+  document.getElementById('inp-year').value       = u.year || 2;
+  document.getElementById('inp-cgpa').value       = u.cgpa || '';
+  document.getElementById('inp-phone').value      = u.phone || '';
+  document.getElementById('inp-linkedin').value   = u.linkedin || '';
+  document.getElementById('inp-github').value     = u.github || '';
+  document.getElementById('inp-interests').value  = (u.interests||[]).join(', ');
+  document.getElementById('pc-name').textContent    = u.name;
+  document.getElementById('pc-contact').textContent = u.email;
+  document.getElementById('pc-branch').textContent  = (u.branch||'') + (u.year ? ' · ' + u.year + ' Year' : '');
+
+  const box = document.getElementById('skills-box');
+  box.innerHTML = '';
+  (u.skills||[]).forEach(s => addSkillChip(s));
+}
+
+async function saveProfile() {
+  const skills = [...document.querySelectorAll('#skills-box .sk-tag')].map(t => t.dataset.skill);
+  const interests = document.getElementById('inp-interests').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const payload = {
+    name:      document.getElementById('inp-name').value.trim(),
+    branch:    document.getElementById('inp-branch').value,
+    year:      parseInt(document.getElementById('inp-year').value),
+    cgpa:      parseFloat(document.getElementById('inp-cgpa').value) || null,
+    phone:     document.getElementById('inp-phone').value.trim() || null,
+    linkedin:  document.getElementById('inp-linkedin').value.trim() || null,
+    github:    document.getElementById('inp-github').value.trim() || null,
+    skills, interests,
+  };
+  const data = await api('/users/profile', { method: 'PUT', body: JSON.stringify(payload) });
+  if (!data.success) return showToast(data.message, 'error');
+  currentUser = data.data;
+  localStorage.setItem('ohub_user', JSON.stringify(currentUser));
+  updateSidebarProfile();
+  showToast('✅ Profile saved! AI re-ranking your matches...', 'success');
+}
+
+function addSkillChip(skill) {
+  const box = document.getElementById('skills-box');
+  const s = document.createElement('span');
+  s.className = 'sk-tag';
+  s.dataset.skill = skill;
+  s.textContent = skill + ' ×';
+  s.onclick = () => s.remove();
+  box.appendChild(s);
+}
+
+function addSkill() {
+  const inp = document.getElementById('sk-inp');
+  const val = inp.value.trim();
+  if (!val) return;
+  addSkillChip(val);
+  inp.value = '';
+}
+document.getElementById('sk-inp')?.addEventListener('keydown', e => { if (e.key === 'Enter') addSkill(); });
+
+async function uploadResume(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const resultEl = document.getElementById('resume-result');
+  resultEl.style.display = 'block';
+  resultEl.innerHTML = '<div class="loading"><span class="spinner"></span>Uploading & extracting skills with AI...</div>';
+
+  const formData = new FormData();
+  formData.append('resume', file);
+
+  try {
+    const res = await fetch(API_BASE + '/users/resume', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + authToken },
+      body: formData,
+    });
+    const data = await res.json();
+    if (!data.success) { resultEl.innerHTML = '<div style="color:var(--danger);font-size:12px">Upload failed: ' + data.message + '</div>'; return; }
+
+    resultEl.innerHTML = `<div class="v-box">
+      <strong>✅ Extracted ${data.extractedSkills.length} skills:</strong><br>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">
+        ${data.extractedSkills.map(s=>`<span class="tag ti" style="cursor:pointer" onclick="addSkillChip('${s}')">${s} +</span>`).join('')}
+      </div>
+      <div style="margin-top:8px;font-size:11px">Click any skill to add to your profile, then Save.</div>
+    </div>`;
+    showToast('Resume uploaded! Click skills to add them.', 'success');
+  } catch {
+    resultEl.innerHTML = '<div style="color:var(--danger);font-size:12px">Upload error — check server connection</div>';
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// ADMIN
+// ════════════════════════════════════════════════════════
+
+async function loadAdminList() {
+  document.getElementById('admin-list').innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  const data = await api('/opportunities?limit=100');
+  const el = document.getElementById('admin-list');
+  el.innerHTML = '';
+  if (!data.success || !data.data?.length) { el.innerHTML = '<div class="loading">No listings.</div>'; return; }
+  data.data.forEach(o => {
+    const dl = o.deadline ? new Date(o.deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—';
+    el.innerHTML += `<div class="t-item">
+      <div style="font-size:18px;width:26px;text-align:center;flex-shrink:0">${o.logoEmoji||'🎯'}</div>
+      <div class="t-info"><div class="t-title">${o.title}</div><div class="t-co">${o.company} · ${dl} · ${o.applicationCount||0} applications</div></div>
+      <span class="tag ${TAG_MAP[o.type]||'tm'}">${o.type}</span>
+      <button class="btn-out" style="padding:4px 10px;font-size:11px;flex-shrink:0" onclick="removeOpp('${o._id}')">Remove</button>
+    </div>`;
+  });
+}
+
+async function removeOpp(id) {
+  if (!confirm('Remove this listing?')) return;
+  const data = await api('/opportunities/' + id, { method: 'DELETE' });
+  if (data.success) { showToast('Listing removed.', 'info'); loadAdminList(); }
+  else showToast(data.message, 'error');
+}
+
+async function loadAdminStats() {
+  const data = await api('/analytics/overview');
+  const el = document.getElementById('admin-stats-group');
+  if (!data.success) { el.innerHTML = '<div style="color:var(--danger);font-size:12px">Could not load stats</div>'; return; }
+  const d = data.data;
+  const bars = [
+    {lbl:'Students', val:d.totalStudents, max:Math.max(d.totalStudents,1), col:'var(--accent)'},
+    {lbl:'Applications', val:d.totalApplications, max:Math.max(d.totalApplications,1), col:'#a78bfa'},
+    {lbl:'Opportunities', val:d.totalOpportunities, max:50, col:'var(--accent3)'},
+    {lbl:'Avg Match', val:d.avgMatch+'%', max:100, col:'var(--warn)'},
+  ];
+  el.innerHTML = bars.map(b=>`<div class="b-row">
+    <div class="b-lbl">${b.lbl}</div>
+    <div class="b-track"><div class="b-fill" style="width:${Math.min(100,parseInt(b.val)/b.max*100)}%;background:${b.col}"></div></div>
+    <div class="b-val">${b.val}</div>
+  </div>`).join('');
+}
+
+async function adminAdd() {
+  const title   = document.getElementById('adm-title').value.trim();
+  const company = document.getElementById('adm-company').value.trim();
+  const desc    = document.getElementById('adm-desc').value.trim();
+  if (!title || !company || !desc) { showToast('Title, company and description required', 'error'); return; }
+
+  const rawDate = document.getElementById('adm-deadline').value;
+  const rawSkills = document.getElementById('adm-skills').value;
+
+  const payload = {
+    title, company, description: desc,
+    type:     document.getElementById('adm-type').value,
+    stipend:  document.getElementById('adm-stipend').value || 'TBD',
+    deadline: rawDate ? new Date(rawDate) : new Date(Date.now() + 30*86400000),
+    skillsRequired: rawSkills ? rawSkills.split(',').map(s=>s.trim()).filter(Boolean) : [],
+    applyLink: document.getElementById('adm-url').value || null,
+    logoEmoji: document.getElementById('adm-emoji').value || '🎯',
+    logoBg: '#1e3a8a', isActive: true,
+    tags: [document.getElementById('adm-type').value],
+  };
+
+  const data = await api('/opportunities', { method: 'POST', body: JSON.stringify(payload) });
+  if (!data.success) return showToast(data.message, 'error');
+  showToast('✅ Published live!', 'success');
+  ['adm-title','adm-company','adm-stipend','adm-skills','adm-url','adm-emoji','adm-desc'].forEach(id => { document.getElementById(id).value = ''; });
+  loadAdminList();
+}
+
+// ════════════════════════════════════════════════════════
+// ANALYTICS (Chart.js)
+// ════════════════════════════════════════════════════════
+
+async function loadAnalytics() {
+  const [overview, byBranch, matchDist, overTime] = await Promise.all([
+    api('/analytics/overview'),
+    api('/analytics/by-branch'),
+    api('/analytics/match-distribution'),
+    api('/analytics/applications-over-time'),
+  ]);
+
+  if (overview.success) {
+    const d = overview.data;
+    document.getElementById('an-students').textContent = d.totalStudents.toLocaleString();
+    document.getElementById('an-apps').textContent     = d.totalApplications.toLocaleString();
+    document.getElementById('an-match').textContent    = d.avgMatch + '%';
+    document.getElementById('an-success').textContent  = d.successRate + '%';
+  }
+
+  const CHART_OPTS = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#6b7a99', font: { family: 'DM Sans' }, boxWidth: 12 } } },
+    scales: {
+      x: { ticks: { color: '#6b7a99', font: { family: 'DM Sans', size: 11 } }, grid: { color: '#1e2a44' } },
+      y: { ticks: { color: '#6b7a99', font: { family: 'DM Sans', size: 11 } }, grid: { color: '#1e2a44' } },
+    }
+  };
+
+  // Destroy old charts
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+
+  // Branch chart
+  if (byBranch.success && byBranch.data?.length) {
+    const labels = byBranch.data.map(d => d._id || 'Unknown');
+    const vals   = byBranch.data.map(d => d.count);
+    charts.branch = new Chart(document.getElementById('chart-branch'), {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Applications', data: vals, backgroundColor: ['#4f8aff','#a78bfa','#06d6a0','#f59e0b','#f87171'], borderRadius: 6 }] },
+      options: { ...CHART_OPTS, plugins: { legend: { display: false } } },
+    });
+  } else {
+    document.getElementById('chart-branch').parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:13px">No branch data yet — users need to apply!</div>';
+  }
+
+  // Match distribution
+  if (matchDist.success && matchDist.data?.length) {
+    const bucketLabels = { 0:'0-60%', 60:'60-75%', 75:'75-90%', 90:'90-100%' };
+    const labels = matchDist.data.map(d => bucketLabels[d._id] || d._id);
+    const vals   = matchDist.data.map(d => d.count);
+    charts.match = new Chart(document.getElementById('chart-match'), {
+      type: 'doughnut',
+      data: { labels, datasets: [{ data: vals, backgroundColor: ['#f87171','#f59e0b','#4f8aff','#06d6a0'], borderWidth: 0, hoverOffset: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#6b7a99', font: { family: 'DM Sans' }, boxWidth: 12 } } } },
+    });
+  } else {
+    document.getElementById('chart-match').parentElement.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-size:13px">No match data yet — users need to apply!</div>';
+  }
+
+  // Over time
+  if (overTime.success && overTime.data?.length) {
+    const labels = overTime.data.map(d => d._id);
+    const vals   = overTime.data.map(d => d.count);
+    charts.time = new Chart(document.getElementById('chart-time'), {
+      type: 'line',
+      data: { labels, datasets: [{ label: 'Applications', data: vals, borderColor: '#4f8aff', backgroundColor: 'rgba(79,138,255,0.08)', fill: true, tension: 0.4, pointBackgroundColor: '#4f8aff', pointRadius: 4 }] },
+      options: { ...CHART_OPTS },
+    });
+  } else {
+    document.getElementById('chart-time').parentElement.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No time data yet.</div>';
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ════════════════════════════════════════════════════════
+
+function toggleNotif() { document.getElementById('notif-panel').classList.toggle('open'); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#notif-panel') && !e.target.closest('.icon-btn'))
+    document.getElementById('notif-panel').classList.remove('open');
+});
+
+// ════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || 'success');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ════════════════════════════════════════════════════════
+// SIDEBAR MOBILE
+// ════════════════════════════════════════════════════════
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
+function closeSidebar()  { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+// ════════════════════════════════════════════════════════
+// BOOT — check existing session
+// ════════════════════════════════════════════════════════
+
+if (authToken && currentUser) {
+  launchApp();
+}
+</script>
+</body>
+</html>
